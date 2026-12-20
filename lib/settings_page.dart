@@ -62,7 +62,7 @@ class _SettingsFormState extends State<SettingsForm> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "Zapisano: ${weight} kg, $age lat, ${_biologicalSex == 'male' ? 'Mężczyzna' : 'Kobieta'}",
+            "Zapisano: $weight kg, $age lat, ${_biologicalSex == 'male' ? 'Mężczyzna' : 'Kobieta'}",
           ),
         ),
       );
