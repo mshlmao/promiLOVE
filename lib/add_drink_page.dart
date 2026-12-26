@@ -1,22 +1,44 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'drink_entry.dart';
+import 'drink_log.dart';
 import 'drink_type.dart';
 
 void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
   final customAmountController = TextEditingController();
 
+  void addDrinkAndClose(BuildContext sheetContext, double volume) {
+    drinkLog.addEntry(
+      DrinkEntry(
+        drinkType: drink,
+        volume: volume,
+        timeOfDrink: DateTime.now(),
+      ),
+    );
+    Navigator.of(sheetContext).pop(); // Zamknięcie bottom sheeta
+    Navigator.of(context).pop();      // Powrót do ekranu głównego
+  }
+
+  void submitCustomAmount(BuildContext sheetContext) {
+    final volume = double.tryParse(customAmountController.text);
+    if (volume != null && volume > 0) {
+      addDrinkAndClose(sheetContext, volume);
+    }
+  }
+
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) {
+    builder: (sheetContext) {
       return SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             16.0,
             0.0,
             16.0,
-            24.0 + MediaQuery.of(context).viewInsets.bottom,
+            24.0 + MediaQuery.of(sheetContext).viewInsets.bottom,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -28,7 +50,7 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
                   const SizedBox(width: 12.0),
                   Text(
                     drink.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -43,9 +65,7 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
                       ? size.toInt().toString()
                       : size.toString();
                   return FilledButton.tonal(
-                    onPressed: () {
-                      // Logika dodania wpisu w kolejnych issues
-                    },
+                    onPressed: () => addDrinkAndClose(sheetContext, size),
                     child: Text("$formattedSize ml"),
                   );
                 }).toList(),
@@ -65,16 +85,12 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
                         suffixText: "ml",
                         border: OutlineInputBorder(),
                       ),
-                      onSubmitted: (_) {
-                        // Logika zatwierdzenia niestandardowej wartości w kolejnych issues
-                      },
+                      onSubmitted: (_) => submitCustomAmount(sheetContext),
                     ),
                   ),
                   const SizedBox(width: 12.0),
                   FilledButton(
-                    onPressed: () {
-                      // Logika zatwierdzenia niestandardowej wartości w kolejnych issues
-                    },
+                    onPressed: () => submitCustomAmount(sheetContext),
                     child: const Text("Dodaj"),
                   ),
                 ],
