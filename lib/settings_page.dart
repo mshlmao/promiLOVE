@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-void showSettingsPage(BuildContext context) {
-  Navigator.of(context).push(
+import 'user_settings.dart';
+
+Future<void> showSettingsPage(BuildContext context) {
+  return Navigator.of(context).push(
     MaterialPageRoute(
       builder: (context) => Scaffold(
         appBar: AppBar(
@@ -31,19 +33,38 @@ class _SettingsFormState extends State<SettingsForm> {
   final _formKey = GlobalKey<FormState>();
   final _weightController = TextEditingController();
   final _ageController = TextEditingController();
+  final _heightController = TextEditingController();
   String _biologicalSex = 'male';
+
+  @override
+  void initState() {
+    super.initState();
+    if (userSettings.weightKg != null) {
+      _weightController.text = userSettings.weightKg.toString();
+    }
+    if (userSettings.age != null) {
+      _ageController.text = userSettings.age.toString();
+    }
+    if (userSettings.heightCm != null) {
+      _heightController.text = userSettings.heightCm.toString();
+    }
+    if (userSettings.biologicalSex != null) {
+      _biologicalSex = userSettings.biologicalSex!;
+    }
+  }
 
   @override
   void dispose() {
     _weightController.dispose();
     _ageController.dispose();
+    _heightController.dispose();
     super.dispose();
   }
 
   double? _parseWeight(String? value) {
     if (value == null || value.trim().isEmpty) return null;
     final parsed = double.tryParse(value.trim().replaceAll(',', '.'));
-    if (parsed == null || parsed < 20 || parsed > 300) return null;
+    if (parsed == null || parsed < 30 || parsed > 300) return null;
     return parsed;
   }
 
@@ -54,22 +75,38 @@ class _SettingsFormState extends State<SettingsForm> {
     return parsed;
   }
 
+  double? _parseHeight(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = double.tryParse(value.trim().replaceAll(',', '.'));
+    if (parsed == null || parsed < 100 || parsed > 250) return null;
+    return parsed;
+  }
+
   void _saveSettings() {
     if (_formKey.currentState?.validate() ?? false) {
       final weight = _parseWeight(_weightController.text)!;
       final age = _parseAge(_ageController.text)!;
+      final height = _parseHeight(_heightController.text)!;
+
+      userSettings.weightKg = weight;
+      userSettings.age = age;
+      userSettings.heightCm = height;
+      userSettings.biologicalSex = _biologicalSex;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "Zapisano: $weight kg, $age lat, ${_biologicalSex == 'male' ? 'Mężczyzna' : 'Kobieta'}",
+            "Zapisano: $weight kg, $height cm, $age lat, ${_biologicalSex == 'male' ? 'Mężczyzna' : 'Kobieta'}",
           ),
         ),
       );
 
-      Navigator.of(
-        context,
-      ).pop({'weightKg': weight, 'age': age, 'biologicalSex': _biologicalSex});
+      Navigator.of(context).pop({
+        'weightKg': weight,
+        'age': age,
+        'heightCm': height,
+        'biologicalSex': _biologicalSex,
+      });
     }
   }
 
@@ -112,45 +149,11 @@ class _SettingsFormState extends State<SettingsForm> {
             const SizedBox(height: 20),
 
             TextFormField(
-              controller: _weightController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-              decoration: const InputDecoration(
-                labelText: "Waga",
-                hintText: "np. 75",
-                suffixIcon: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [Text("kg")],
-                  ),
-                ),
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return "Podaj wagę";
-                }
-                if (_parseWeight(value) == null) {
-                  return "Wprowadź poprawną wagę (20–300 kg)";
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // 3. Wiek
-            TextFormField(
               controller: _ageController,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: const InputDecoration(
                 labelText: "Wiek",
-                hintText: "np. 21",
                 suffixIcon: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12.0),
                   child: Column(
@@ -166,6 +169,68 @@ class _SettingsFormState extends State<SettingsForm> {
                 }
                 if (_parseAge(value) == null) {
                   return "Wprowadź poprawny wiek (18–120 lat)";
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _weightController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
+              decoration: const InputDecoration(
+                labelText: "Masa ciała",
+                suffixIcon: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [Text("kg")],
+                  ),
+                ),
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return "Podaj wagę";
+                }
+                if (_parseWeight(value) == null) {
+                  return "Wprowadź poprawną wagę (30–300 kg)";
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _heightController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
+              decoration: const InputDecoration(
+                labelText: "Wzrost",
+                suffixIcon: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [Text("cm")],
+                  ),
+                ),
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return "Podaj wzrost";
+                }
+                if (_parseHeight(value) == null) {
+                  return "Wprowadź poprawny wzrost (100–250 cm)";
                 }
                 return null;
               },

@@ -103,8 +103,8 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
   );
 }
 
-void showAddDrinkPage(BuildContext context) {
-  Navigator.of(context).push(
+Future<void> showAddDrinkPage(BuildContext context) {
+  return Navigator.of(context).push(
     MaterialPageRoute(
       builder: (context) => Scaffold(
         appBar: AppBar(

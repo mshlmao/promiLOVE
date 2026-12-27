@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'; // The cool iphone page transition
 
 import 'add_drink_page.dart';
+import 'bac_calculator.dart';
 import "settings_page.dart";
 
 const double addButtonSize = 80;
@@ -42,6 +43,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  String _getBacText() {
+    try {
+      return 'aktualne stężenie ok.: ${bacCalculator.calculateBac().toStringAsFixed(2)} promila';
+    } on StateError {
+      return 'uzupełnij ustawienia';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +58,10 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text(widget.title),
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         actions: [IconButton(
-          onPressed: () => showSettingsPage(context),
+          onPressed: () async {
+            await showSettingsPage(context);
+            setState(() {});
+          },
           icon: Icon(Icons.settings_rounded), iconSize: 28,)],
         toolbarHeight: 48.0,
         shadowColor: Theme.of(context).colorScheme.shadow,
@@ -60,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisAlignment: .center,
           children: [
-            const Text('tu bedzie wykres i logi'),
+            Text(_getBacText()),
           ],
         ),
       ),
@@ -70,7 +81,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: FloatingActionButton(
           shape: CircleBorder(),
           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          onPressed: () => showAddDrinkPage(context),
+          onPressed: () async {
+            await showAddDrinkPage(context);
+            setState(() {});
+          },
           elevation: 4.0,
           child: Icon(Icons.add_rounded, size: addButtonSize/2),
         )
